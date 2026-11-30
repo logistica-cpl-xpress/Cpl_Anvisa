@@ -1,0 +1,1988 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CPL Transportes — Registro Rápido ANVISA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', Arial, sans-serif;
+      background-color: #090D16;
+      color: #F8FAFC;
+      margin: 0;
+      padding: 0;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Folha A4 na Tela */
+    .a4-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      background: #FFFFFF;
+      color: #0F172A;
+      margin: 0 auto;
+      padding: 12mm 13mm 14mm 13mm;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      border: 1px solid #334155;
+      border-radius: 4px;
+      font-size: 9.2pt;
+      line-height: 1.4;
+      position: relative;
+    }
+
+    /* Modo de Renderização Limpa para PDF (100% largura A4, alinhado no topo e letra nítida) */
+    .a4-sheet.pdf-render-mode {
+      font-family: Arial, Helvetica, sans-serif !important;
+      width: 794px !important;
+      min-width: 794px !important;
+      max-width: 794px !important;
+      min-height: 1122px !important;
+      height: auto !important;
+      margin: 0 !important;
+      padding: 22px 26px 18px 26px !important;
+      box-shadow: none !important;
+      border: none !important;
+      border-radius: 0 !important;
+      font-size: 9.5pt !important;
+      line-height: 1.35 !important;
+      color: #000000 !important;
+      background: #FFFFFF !important;
+      position: static !important;
+      -webkit-font-smoothing: subpixel-antialiased !important;
+    }
+    .a4-sheet.pdf-render-mode .doc-header-table { margin-bottom: 8px !important; }
+    .a4-sheet.pdf-render-mode .doc-header-table td { padding: 5px 8px !important; }
+    .a4-sheet.pdf-render-mode .doc-sec-title {
+      font-size: 9.5pt !important;
+      padding: 3.5px 8px !important;
+      margin: 8px 0 5px 0 !important;
+      color: #000000 !important;
+    }
+    .a4-sheet.pdf-render-mode .reg-table {
+      margin-bottom: 6px !important;
+      font-size: 9.2pt !important;
+    }
+    .a4-sheet.pdf-render-mode .reg-table th,
+    .a4-sheet.pdf-render-mode .reg-table td {
+      padding: 5px 7px !important;
+      vertical-align: middle !important;
+      color: #000000 !important;
+    }
+    .a4-sheet.pdf-render-mode .sig-box { padding: 4px 6px !important; }
+    .a4-sheet.pdf-render-mode .sig-pad-wrap { height: 48px !important; }
+    .a4-sheet.pdf-render-mode .sig-line {
+      margin-top: 3px !important;
+      padding-top: 3px !important;
+      font-size: 8.2pt !important;
+      color: #000000 !important;
+    }
+    .a4-sheet.pdf-render-mode .doc-footer {
+      margin-top: 10px !important;
+      padding-top: 5px !important;
+      font-size: 8pt !important;
+      color: #1E293B !important;
+    }
+
+    /* Ajuste específico de legibilidade para o POP 01 no PDF */
+    #sheet-pop01.pdf-render-mode {
+      font-size: 9pt !important;
+      line-height: 1.34 !important;
+      padding: 24px 28px 20px 28px !important;
+    }
+    #sheet-pop01.pdf-render-mode .doc-sec-title {
+      font-size: 9.2pt !important;
+      margin: 7px 0 4px 0 !important;
+      padding: 3px 8px !important;
+    }
+    #sheet-pop01.pdf-render-mode .doc-sub-title {
+      font-size: 9pt !important;
+      margin: 5px 0 2px 0 !important;
+    }
+    #sheet-pop01.pdf-render-mode ul,
+    #sheet-pop01.pdf-render-mode p { margin-bottom: 5px !important; }
+
+    /* Ajuste compacto do FP 04 para caber todas as 30 linhas em 1 folha A4 no PDF */
+    #sheet-fp04.pdf-render-mode {
+      padding: 16px 24px 14px 24px !important;
+    }
+    #sheet-fp04.pdf-render-mode .doc-header-table {
+      margin-bottom: 5px !important;
+    }
+    #sheet-fp04.pdf-render-mode .doc-header-table td {
+      padding: 3px 6px !important;
+    }
+    #sheet-fp04.pdf-render-mode .reg-table {
+      margin-bottom: 4px !important;
+    }
+    #sheet-fp04.pdf-render-mode .reg-table th,
+    #sheet-fp04.pdf-render-mode .reg-table td {
+      padding: 2px 4px !important;
+      font-size: 8pt !important;
+      line-height: 1.2 !important;
+    }
+    #sheet-fp04.pdf-render-mode .doc-footer {
+      margin-top: 6px !important;
+      padding-top: 4px !important;
+      font-size: 7.5pt !important;
+    }
+
+    .doc-header-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 10px;
+      border: 1.5px solid #0F172A;
+    }
+    .doc-header-table td {
+      border: 1px solid #475569;
+      padding: 5px 8px;
+      vertical-align: middle;
+    }
+    .doc-company-band { background-color: #0F172A; color: #FFFFFF; }
+    .doc-title-band { background-color: #EFF6FF; color: #0F172A; border-top: 2px solid #2563EB; }
+
+    .doc-sec-title {
+      font-size: 9.5pt;
+      font-weight: 700;
+      color: #0F172A;
+      background: #F1F5F9;
+      border-left: 3.5px solid #2563EB;
+      padding: 4px 8px;
+      margin: 10px 0 5px 0;
+      text-transform: uppercase;
+    }
+    .doc-sub-title {
+      font-size: 9pt;
+      font-weight: 700;
+      color: #1E3A8A;
+      margin: 7px 0 2px 0;
+    }
+
+    .reg-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 8px;
+      font-size: 8.8pt;
+    }
+    .reg-table th {
+      background-color: #1E293B;
+      color: #FFFFFF;
+      font-weight: 700;
+      text-align: left;
+      padding: 5px 7px;
+      border: 1px solid #334155;
+    }
+    .reg-table td {
+      border: 1px solid #94A3B8;
+      padding: 5px 7px;
+      vertical-align: middle;
+      color: #0F172A;
+    }
+
+    .doc-input {
+      width: 100%;
+      border: none;
+      border-bottom: 1px dashed #94A3B8;
+      background: #F8FAFC;
+      color: #0F172A;
+      font-family: inherit;
+      font-size: 9.2pt;
+      padding: 3px 5px;
+      border-radius: 3px;
+    }
+    .doc-input:focus {
+      outline: none;
+      background: #EFF6FF;
+      border-bottom: 1.5px solid #2563EB;
+    }
+    .doc-textarea {
+      width: 100%;
+      border: 1px solid #CBD5E1;
+      background: #F8FAFC;
+      color: #0F172A;
+      font-family: inherit;
+      font-size: 9pt;
+      padding: 5px 7px;
+      border-radius: 3px;
+    }
+
+    .doc-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      font-size: 8.8pt;
+      margin-right: 12px;
+      user-select: none;
+      color: #0F172A;
+    }
+    .doc-check input[type="checkbox"] {
+      accent-color: #2563EB;
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .doc-footer {
+      margin-top: 14px;
+      padding-top: 6px;
+      border-top: 1.5px solid #0F172A;
+      font-size: 7.8pt;
+      color: #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .sig-box {
+      border: 1.5px solid #94A3B8;
+      background: #FFFFFF;
+      padding: 6px;
+      text-align: center;
+      border-radius: 4px;
+    }
+    .sig-pad-wrap {
+      position: relative;
+      margin-top: 4px;
+      background: #F8FAFC;
+      border: 1.5px dashed #3B82F6;
+      border-radius: 4px;
+      height: 64px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .sig-pad-wrap:hover {
+      background: #EFF6FF;
+    }
+    .sig-placeholder {
+      font-size: 7.8pt;
+      font-weight: 700;
+      color: #2563EB;
+      pointer-events: none;
+    }
+    .sig-preview-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: none;
+    }
+    .sig-line {
+      border-top: 1px solid #0F172A;
+      margin-top: 4px;
+      padding-top: 3px;
+      font-size: 8pt;
+      font-weight: 600;
+      color: #0F172A;
+    }
+
+    .quick-chip {
+      font-size: 7.4pt;
+      padding: 2px 6px;
+      background: #EFF6FF;
+      color: #1D4ED8;
+      border: 1px solid #BFDBFE;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .quick-chip:hover { background: #DBEAFE; }
+
+    @media (max-width: 900px) {
+      .a4-sheet {
+        width: 100%;
+        min-height: auto;
+        padding: 12px;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-24">
+
+  <!-- INPUTS DE CÂMERA / GALERIA OCULTOS -->
+  <input type="file" id="camera-input" accept="image/*" capture="environment" class="hidden" onchange="handleCameraFiles(this)">
+  <input type="file" id="gallery-input" accept="image/*" multiple class="hidden" onchange="handleCameraFiles(this)">
+
+  <!-- BARRA SUPERIOR SIMPLIFICADA -->
+  <header class="sticky top-0 z-30 bg-[#0D1322]/95 backdrop-blur border-b border-slate-800 px-3 sm:px-6 py-2.5 no-print">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center font-extrabold text-white text-xs">
+          CPL
+        </div>
+        <div>
+          <div class="text-xs sm:text-sm font-bold text-white leading-tight">CPL Transportes • ANVISA</div>
+          <div class="text-[11px] text-emerald-400 font-medium" id="storage-status">Somente Corrida + Fotos em A4</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button onclick="selectTab('fp01')" id="nav-fp01"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition cursor-pointer">
+          Corrida (FP 01)
+        </button>
+        <button onclick="selectTab('pendentes')" id="nav-pendentes"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 transition cursor-pointer flex items-center gap-1.5">
+          <span>Pendentes</span>
+          <span id="badge-pendentes" class="px-1.5 py-0.2 rounded-full text-[10px] bg-amber-500/20 text-amber-300">0</span>
+        </button>
+        <button onclick="selectTab('concluidos')" id="nav-concluidos"
+                class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 transition cursor-pointer flex items-center gap-1.5">
+          <span>Concluídos</span>
+          <span id="badge-concluidos" class="px-1.5 py-0.2 rounded-full text-[10px] bg-emerald-500/20 text-emerald-300">0</span>
+        </button>
+        <select id="more-docs-select" onchange="if(this.value){ selectTab(this.value); this.value=''; }"
+                class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 border border-slate-700 cursor-pointer">
+          <option value="">Outros Docs ▾</option>
+          <option value="pop01">POP 01 — Transporte de Medicamentos</option>
+          <option value="fp02">FP 02 — Ocorrência / NC</option>
+          <option value="fp03">FP 03 — Inspeção Veículo</option>
+          <option value="fp04">FP 04 — Limpeza</option>
+          <option value="fp05">FP 05 — Treinamento</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <!-- NOTIFICAÇÃO -->
+  <div id="toast" class="fixed top-16 right-4 z-50 hidden bg-slate-900 border border-blue-500 text-white px-4 py-2.5 rounded-xl shadow-2xl text-xs font-semibold flex items-center gap-2 no-print">
+    <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+    <span id="toast-msg">Pronto.</span>
+  </div>
+
+  <!-- MODAL DE ASSINATURA EM TELA CHEIA -->
+  <div id="sig-modal" class="fixed inset-0 z-50 hidden bg-black/85 flex items-center justify-center p-3 no-print">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-xl p-4 shadow-2xl">
+      <div class="flex items-center justify-between mb-2">
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-blue-400 font-bold">Assinatura Digital Compactada</div>
+          <h3 id="sig-modal-title" class="text-base font-extrabold text-white">Assinar na tela</h3>
+        </div>
+        <button onclick="closeSigModal()" class="text-slate-400 hover:text-white text-sm font-bold px-2 py-1">✕</button>
+      </div>
+
+      <p class="text-xs text-slate-400 mb-3">Desenhe a assinatura com o dedo ou mouse no quadro branco abaixo:</p>
+
+      <div class="bg-white rounded-xl border-2 border-blue-500 overflow-hidden touch-none" style="height: 210px;">
+        <canvas id="modal-sig-canvas" class="w-full h-full block cursor-crosshair touch-none"></canvas>
+      </div>
+
+      <div id="driver-sig-presets" class="hidden mt-3 p-2.5 rounded-xl bg-slate-800/80 border border-slate-700 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs text-slate-300 font-medium">Assinatura padrão do <strong>Motorista</strong>:</span>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="loadSavedDriverSignature()"
+                  class="px-3 py-1.5 rounded-lg bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/40 text-xs font-bold cursor-pointer">
+            Usar Salva
+          </button>
+          <button type="button" onclick="saveDriverSignaturePreset()"
+                  class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs font-semibold cursor-pointer">
+            Salvar como Padrão
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 mt-4">
+        <button type="button" onclick="clearModalCanvas()"
+                class="py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm border border-slate-700 cursor-pointer">
+          Limpar Quadro
+        </button>
+        <button type="button" onclick="confirmModalSignature()"
+                class="py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow-lg shadow-emerald-600/25 cursor-pointer">
+          Confirmar Assinatura ✓
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="flex-1 py-4 px-2 sm:px-5 overflow-x-auto">
+
+    <!-- =========================================================
+         ABA PRINCIPAL: FP 01 - REGISTRO DE TRANSPORTE
+    ========================================================= -->
+    <section id="tab-fp01" class="doc-tab">
+      <div class="a4-sheet" id="sheet-fp01">
+        <table class="doc-header-table">
+          <tr class="doc-company-band">
+            <td colspan="3">
+              <div style="font-weight:800; font-size:10.5pt;">CPL SERVIÇOS DE TRANSPORTES E TRANSPORTE DE VALORES LTDA</div>
+              <div style="font-size:8.2pt; color:#CBD5E1;">CNPJ: 36.444.043/0001-03 &nbsp;|&nbsp; RT Farmacêutica: Fernanda Ben — CRF/RS 551258</div>
+            </td>
+          </tr>
+          <tr class="doc-title-band">
+            <td style="width:22%; font-size:8.5pt;"><strong>Código:</strong> FP 01<br><strong>Versão:</strong> 03</td>
+            <td style="width:54%; text-align:center; font-weight:800; font-size:10.5pt;">REGISTRO DE TRANSPORTE DE MEDICAMENTOS</td>
+            <td style="width:24%; font-size:8.3pt;"><strong>Emissão:</strong> 01/06/2026<br><strong>RDC:</strong> 430/2020</td>
+          </tr>
+        </table>
+
+        <div class="doc-sec-title">1. Dados do Transporte</div>
+        <table class="reg-table">
+          <tr>
+            <td style="width:50%;"><strong>Nº Registro:</strong> <input type="text" data-field="num_registro" class="doc-input" placeholder="Ex: 001/2026"></td>
+            <td style="width:50%;"><strong>Data:</strong> <input type="text" data-field="data" data-auto="date" class="doc-input" placeholder="DD/MM/AAAA"></td>
+          </tr>
+          <tr>
+            <td><strong>Motorista:</strong> <input type="text" data-field="motorista" class="doc-input"></td>
+            <td><strong>Veículo / Placa:</strong> <input type="text" data-field="veiculo" id="fp01-veiculo" class="doc-input" placeholder="Modelo / ABC-1D23"></td>
+          </tr>
+        </table>
+
+        <div class="doc-sec-title">2. Remetente (Coleta) e Destinatário (Entrega)</div>
+        <table class="reg-table">
+          <tr>
+            <td style="width:62%;"><strong>Remetente (Coleta):</strong> <input type="text" data-field="remetente" class="doc-input" placeholder="Hospital / Clínica / Distribuidora"></td>
+            <td style="width:38%;">
+              <div style="display:flex; align-items:center; gap:4px;">
+                <strong style="white-space:nowrap;">Hora coleta:</strong>
+                <input type="text" id="fp01-hora-coleta" data-field="hora_coleta" data-auto="time" class="doc-input">
+                <button type="button" onclick="setNowTime('fp01-hora-coleta')" class="quick-chip">Agora</button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Destinatário (Entrega):</strong> <input type="text" data-field="destinatario" class="doc-input" placeholder="Local de entrega"></td>
+            <td>
+              <div style="display:flex; align-items:center; gap:4px;">
+                <strong style="white-space:nowrap;">Hora entrega:</strong>
+                <input type="text" id="fp01-hora-entrega" data-field="hora_entrega" data-auto="time" class="doc-input">
+                <button type="button" onclick="setNowTime('fp01-hora-entrega')" class="quick-chip">Agora</button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td colspan="2"><strong>Relação de itens:</strong> Conforme listagem/declaração e fotos anexadas ao registro</td>
+          </tr>
+        </table>
+
+        <div class="doc-sec-title">3. Temperatura Ambiente do Compartimento de Carga (Faixa 15°C a 30°C)</div>
+        <table class="reg-table">
+          <tr>
+            <td style="width:50%;">
+              <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
+                <strong>Coleta (°C):</strong>
+                <input type="text" id="fp01-temp-coleta" data-field="temp_amb_coleta" class="doc-input" style="width:75px;" placeholder="22,0 °C">
+                <button type="button" onclick="setQuickTemp('fp01-temp-coleta','21,5 °C')" class="quick-chip">21,5°</button>
+                <button type="button" onclick="setQuickTemp('fp01-temp-coleta','22,5 °C')" class="quick-chip">22,5°</button>
+                <button type="button" onclick="setQuickTemp('fp01-temp-coleta','23,5 °C')" class="quick-chip">23,5°</button>
+              </div>
+            </td>
+            <td style="width:50%;">
+              <div style="display:flex; align-items:center; gap:4px; flex-wrap:wrap;">
+                <strong>Entrega (°C):</strong>
+                <input type="text" id="fp01-temp-entrega" data-field="temp_amb_entrega" class="doc-input" style="width:75px;" placeholder="22,5 °C">
+                <button type="button" onclick="setQuickTemp('fp01-temp-entrega','21,5 °C')" class="quick-chip">21,5°</button>
+                <button type="button" onclick="setQuickTemp('fp01-temp-entrega','22,5 °C')" class="quick-chip">22,5°</button>
+                <button type="button" onclick="setQuickTemp('fp01-temp-entrega','23,5 °C')" class="quick-chip">23,5°</button>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td colspan="2">
+              <strong>Desvio de temperatura ambiente:</strong> &nbsp;
+              <label class="doc-check"><input type="checkbox" data-field="desvio_amb_nao" checked> Não</label>
+              <label class="doc-check"><input type="checkbox" data-field="desvio_amb_sim"> Sim (preencher FP 02)</label>
+            </td>
+          </tr>
+        </table>
+
+        <div class="doc-sec-title">4. Termolábeis (02°C a 08°C) — Preencher apenas se houver</div>
+        <table class="reg-table">
+          <thead>
+            <tr>
+              <th style="width:20%;">Momento</th>
+              <th style="width:18%;">Temp. (°C)</th>
+              <th style="width:18%;">Horário</th>
+              <th>Faixa aceita / Observações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Na coleta</strong></td>
+              <td><input type="text" data-field="termo_coleta_temp" class="doc-input" placeholder="°C"></td>
+              <td><input type="text" data-field="termo_coleta_hora" class="doc-input" placeholder="HH:MM"></td>
+              <td><input type="text" data-field="termo_coleta_obs" class="doc-input" placeholder="02°C a 08°C"></td>
+            </tr>
+            <tr>
+              <td><strong>Na entrega</strong></td>
+              <td><input type="text" data-field="termo_entrega_temp" class="doc-input" placeholder="°C"></td>
+              <td><input type="text" data-field="termo_entrega_hora" class="doc-input" placeholder="HH:MM"></td>
+              <td><input type="text" data-field="termo_entrega_obs" class="doc-input" placeholder="02°C a 08°C"></td>
+            </tr>
+            <tr>
+              <td colspan="4">
+                <strong>Desvio térmico:</strong> &nbsp;
+                <label class="doc-check"><input type="checkbox" data-field="desvio_termo_nao"> Não</label>
+                <label class="doc-check"><input type="checkbox" data-field="desvio_termo_sim"> Sim → preencher FP 02</label>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="doc-sec-title">5. Medicamentos Controlados (Portaria 344/98) — Preencher apenas se transportar</div>
+        <table class="reg-table">
+          <tr>
+            <td style="width:52%;"><strong>Nº guia / autorização:</strong> <input type="text" data-field="ctrl_guia" class="doc-input"></td>
+            <td><strong>Nº Lacre:</strong> <input type="text" data-field="ctrl_lacre_num" class="doc-input"></td>
+          </tr>
+          <tr>
+            <td>
+              <strong>Lacrada na coleta:</strong>
+              <label class="doc-check"><input type="checkbox" data-field="ctrl_lacrada_sim"> Sim</label>
+              <label class="doc-check"><input type="checkbox" data-field="ctrl_lacrada_nao"> Não</label>
+            </td>
+            <td>
+              <strong>Lacre violado:</strong>
+              <label class="doc-check"><input type="checkbox" data-field="ctrl_violado_nao"> Não</label>
+              <label class="doc-check"><input type="checkbox" data-field="ctrl_violado_sim"> Sim</label>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Entregue a:</strong> <input type="text" data-field="ctrl_entregue_a" class="doc-input"></td>
+            <td><strong>CRF / Habilitação:</strong> <input type="text" data-field="ctrl_crf" class="doc-input"></td>
+          </tr>
+        </table>
+
+        <div class="doc-sec-title">6. Ocorrências (Apenas se houver)</div>
+        <div style="border:1px solid #94A3B8; padding:5px;">
+          <label class="doc-check" style="margin-bottom:3px; font-weight:600;">
+            <input type="checkbox" data-field="ocorr_check"> Ocorrência registrada (descrever abaixo e abrir FP 02):
+          </label>
+          <input type="text" data-field="ocorr_desc" class="doc-input" placeholder="Sem ocorrências / descreva se houver...">
+        </div>
+
+        <div class="doc-sec-title">7. Assinaturas (Toque no quadro para assinar em tela cheia)</div>
+        <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:8px; margin-top:4px;">
+          <div class="sig-box">
+            <div style="font-size:8.2pt; font-weight:700; color:#1E3A8A;">COLETA — Remetente</div>
+            <div class="sig-pad-wrap" onclick="openSigModal('fp01_remetente', 'Assinatura — Remetente (Coleta)', false)">
+              <span class="sig-placeholder" id="ph-fp01_remetente">✍️ Tocar para assinar</span>
+              <img id="img-fp01_remetente" data-sig-img="sig_remetente" class="sig-preview-img" alt="Assinatura Remetente" />
+            </div>
+            <div class="sig-line">Assinatura / Carimbo</div>
+          </div>
+
+          <div class="sig-box">
+            <div style="font-size:8.2pt; font-weight:700; color:#1E3A8A;">MOTORISTA</div>
+            <div class="sig-pad-wrap" onclick="openSigModal('fp01_motorista', 'Assinatura — Motorista', true)">
+              <span class="sig-placeholder" id="ph-fp01_motorista">✍️ Tocar para assinar</span>
+              <img id="img-fp01_motorista" data-sig-img="sig_motorista" class="sig-preview-img" alt="Assinatura Motorista" />
+            </div>
+            <div class="sig-line">Assinatura</div>
+          </div>
+
+          <div class="sig-box">
+            <div style="font-size:8.2pt; font-weight:700; color:#1E3A8A;">ENTREGA — Destinatário</div>
+            <div class="sig-pad-wrap" onclick="openSigModal('fp01_destinatario', 'Assinatura — Destinatário (Entrega)', false)">
+              <span class="sig-placeholder" id="ph-fp01_destinatario">✍️ Tocar para assinar</span>
+              <img id="img-fp01_destinatario" data-sig-img="sig_destinatario" class="sig-preview-img" alt="Assinatura Destinatário" />
+            </div>
+            <div class="sig-line">Assinatura / Carimbo</div>
+          </div>
+        </div>
+
+        <div class="doc-footer">
+          <span>Conforme RDC nº 430/2020, RDC 204/2017 e Portaria SVS/MS 344/98</span>
+          <span><strong>FP 01 — Versão 03</strong> | Arquivar por mínimo 3 anos</span>
+        </div>
+      </div>
+
+      <!-- =========================================================
+           SEÇÃO DE FOTOS DOS MEDICAMENTOS E FOLHAS DO HOSPITAL
+           (CADA FOTO VIRA 1 FOLHA A4 INTEIRA NO PDF)
+      ========================================================= -->
+      <div id="photos-section-fp01" class="max-w-[210mm] mx-auto mt-5 bg-[#0F172A] border border-slate-700 rounded-xl p-4 sm:p-5 shadow-xl no-print">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-base">📸</span>
+              <h3 class="text-sm sm:text-base font-extrabold text-white">Fotos dos Remédios e Folhas do Hospital</h3>
+              <span id="photo-count-badge" class="px-2 py-0.5 rounded-full text-xs font-bold bg-blue-600/20 text-blue-300 border border-blue-500/30">0 fotos</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-1">
+              Cada foto tirada aqui fica vinculada a esta corrida e ocupa <strong>1 folha A4 inteira no PDF</strong>.
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="triggerCameraForCurrent()"
+                    class="px-3.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-extrabold shadow-lg shadow-blue-600/25 flex items-center gap-1.5 cursor-pointer">
+              <span>📷 Tirar Foto Agora</span>
+            </button>
+            <button type="button" onclick="triggerGalleryForCurrent()"
+                    class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 cursor-pointer">
+              🖼️ Galeria
+            </button>
+          </div>
+        </div>
+
+        <div id="photos-grid-fp01" class="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-3">
+          <!-- Miniaturas inseridas via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ABA POP 01 — DISPONÍVEL APENAS EM "OUTROS DOCS ▾"
+    ========================================================= -->
+    <section id="tab-pop01" class="doc-tab hidden">
+      <div class="a4-sheet" id="sheet-pop01">
+        <table class="doc-header-table">
+          <tr class="doc-company-band">
+            <td colspan="3">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+                <div>
+                  <div style="font-weight:800; font-size:10.5pt;">CPL SERVIÇOS DE TRANSPORTES E TRANSPORTE DE VALORES LTDA</div>
+                  <div style="font-size:8.2pt; color:#CBD5E1;">CNPJ: 36.444.043/0001-03 &nbsp;|&nbsp; RT Farmacêutica: Fernanda Ben — CRF/RS 551258</div>
+                </div>
+                <div style="text-align:right; font-size:8.2pt; color:#93C5FD; font-weight:700;">PROCEDIMENTO OPERACIONAL PADRÃO</div>
+              </div>
+            </td>
+          </tr>
+          <tr class="doc-title-band">
+            <td style="width:22%; font-size:8.5pt;"><strong>Código:</strong> POP 01<br><strong>Versão:</strong> 03</td>
+            <td style="width:52%; text-align:center; font-weight:800; font-size:10.5pt;">TRANSPORTE DE MEDICAMENTOS E PRODUTOS PARA A SAÚDE</td>
+            <td style="width:26%; font-size:8.3pt;"><strong>Emissão:</strong> 01/06/2026<br><strong>Próx. Revisão:</strong> 01/06/2027<br><strong>Aprovado por:</strong> Fernanda Ben</td>
+          </tr>
+        </table>
+
+        <div class="doc-sec-title">1. Objetivo</div>
+        <p style="margin:0 0 6px 0; text-align:justify;">Estabelecer critérios e padronizar o processo de transporte de medicamentos e produtos para a saúde, assegurando a manutenção da qualidade, integridade, segurança, rastreabilidade e condições adequadas de conservação durante todo o percurso logístico, em conformidade com a <strong>RDC 430/2020</strong> e demais normas sanitárias aplicáveis.</p>
+
+        <div class="doc-sec-title">2. Abrangência</div>
+        <p style="margin:0 0 4px 0;">Este procedimento se aplica a todas as atividades relacionadas ao transporte de medicamentos e produtos para a saúde realizados pela empresa: coleta, conferência documental, acondicionamento, transporte rodoviário, entrega e rastreabilidade.</p>
+
+        <div class="doc-sec-title">3. Responsabilidades</div>
+        <div class="doc-sub-title">3.1 Motorista</div>
+        <ul style="margin:0 0 5px 18px; padding:0;">
+          <li>Realizar o transporte conforme este POP, verificar condições do veículo antes da saída, conferir integridade da carga e garantir acondicionamento adequado;</li>
+          <li>Monitorar e registrar a temperatura ambiente do compartimento de carga em toda viagem e comunicar imediatamente desvios ao RT.</li>
+        </ul>
+        <div class="doc-sub-title">3.2 Responsável Técnica (RT)</div>
+        <ul style="margin:0 0 5px 18px; padding:0;">
+          <li>Supervisionar tecnicamente o processo de transporte, aprovar procedimentos, avaliar desvios e assegurar conformidade sanitária.</li>
+        </ul>
+
+        <div class="doc-sec-title">4. Definições e 5. Materiais Necessários</div>
+        <ul style="margin:0 0 5px 18px; padding:0;">
+          <li><strong>Produto termolábil:</strong> Medicamento sensível à variação de temperatura (faixa 02°C a 08°C).</li>
+          <li><strong>Medicamento regular (não termolábil):</strong> Exige verificação e registro da temperatura ambiente do compartimento de carga (15°C a 30°C).</li>
+          <li><strong>Materiais:</strong> Veículo qualificado, formulários de registro e termômetro calibrado (certificado de calibração).</li>
+        </ul>
+
+        <div class="doc-sec-title">6. Procedimento Operacional</div>
+        <ul style="margin:0 0 5px 18px; padding:0;">
+          <li><strong>6.1 Antes da coleta:</strong> Verificar limpeza, ausência de resíduos, integridade estrutural e registrar no <strong>FP 01</strong> a temperatura ambiente (<strong>15°C a 30°C</strong>).</li>
+          <li><strong>6.2 No recebimento:</strong> Conferir nota fiscal/declaração, destinatário, integridade das embalagens e controle térmico.</li>
+          <li><strong>6.3 Acondicionamento e 6.4 Transporte:</strong> Evitar quedas, sol direto e abertura desnecessária; produtos termolábeis em sistema térmico validado.</li>
+          <li><strong>6.5 Na entrega e 6.6 Controle regular:</strong> Registrar data, horário, temperatura final (art. 64, II RDC 430/2020) e coletar assinatura de recebimento.</li>
+        </ul>
+
+        <div class="doc-sec-title">7. Desvios, 8. Registros (Mínimo 3 anos) e 9. Referências</div>
+        <p style="margin:0 0 5px 0;"><strong>Desvios:</strong> Quebra de temperatura, atraso &gt; 8h, avaria ou violação devem ser comunicados à RT e registrados no <strong>FP 02</strong>. <strong>Registros:</strong> FP 01, FP 02, FP 03, FP 04 e FP 05. <strong>Referências:</strong> RDC 430/2020, Portaria 344/1998 e RDC 204/2017.</p>
+
+        <div class="doc-sec-title">Histórico de Revisão</div>
+        <table class="reg-table">
+          <thead>
+            <tr><th style="width:12%;">Versão</th><th style="width:16%;">Data</th><th>Alteração</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>01</strong></td><td>01/06/2026</td><td>Emissão inicial.</td></tr>
+            <tr><td><strong>02</strong></td><td>27/07/2026</td><td>Inclusão da verificação de temperatura ambiente do compartimento para medicamentos regulares (art. 64, II RDC 430/2020).</td></tr>
+            <tr><td><strong>03</strong></td><td>07/11/2026</td><td>Ajustes no FP 01 (faixa de termolábeis, retirada da declaração e listagem anexa) e otimização do FP 04.</td></tr>
+          </tbody>
+        </table>
+
+        <div class="doc-footer">
+          <span>CPL Serviços de Transportes e Transporte de Valores LTDA • CNPJ: 36.444.043/0001-03</span>
+          <span><strong>POP 01 — Versão 03</strong> | Arquivar por mínimo 3 anos</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         DEMAIS FORMULÁRIOS (FP 02 A FP 05)
+    ========================================================= -->
+    <section id="tab-fp02" class="doc-tab hidden">
+      <div class="a4-sheet" id="sheet-fp02">
+        <table class="doc-header-table">
+          <tr class="doc-company-band"><td colspan="3"><div style="font-weight:800; font-size:10.5pt;">CPL SERVIÇOS DE TRANSPORTES E TRANSPORTE DE VALORES LTDA</div><div style="font-size:8.2pt; color:#CBD5E1;">CNPJ: 36.444.043/0001-03 | RT: Fernanda Ben — CRF/RS 551258</div></td></tr>
+          <tr class="doc-title-band"><td style="width:22%;"><strong>Código:</strong> FP 02<br><strong>Versão:</strong> 01</td><td style="text-align:center; font-weight:800;">REGISTRO DE OCORRÊNCIA / NÃO CONFORMIDADE</td><td style="width:24%;"><strong>RDC:</strong> 430/2020</td></tr>
+        </table>
+        <div class="doc-sec-title">Identificação e Descrição</div>
+        <table class="reg-table">
+          <tr><td><strong>Nº Ocorrência:</strong> <input type="text" data-field="num_ocorrencia" class="doc-input"></td><td><strong>Data:</strong> <input type="text" data-field="data" data-auto="date" class="doc-input"></td></tr>
+          <tr><td><strong>Motorista:</strong> <input type="text" data-field="motorista" class="doc-input"></td><td><strong>Veículo:</strong> <input type="text" data-field="veiculo" class="doc-input"></td></tr>
+        </table>
+        <textarea rows="5" data-field="descricao" class="doc-textarea" placeholder="Descreva a ocorrência e ações tomadas..."></textarea>
+        <div class="doc-sec-title">Parecer RT e Ação Corretiva</div>
+        <textarea rows="4" data-field="parecer_rt" class="doc-textarea" placeholder="Parecer técnico da RT Fernanda Ben..."></textarea>
+        <div class="doc-sec-title">Assinaturas</div>
+        <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:12px;">
+          <div class="sig-box">
+            <div style="font-size:8.2pt; font-weight:700;">Motorista</div>
+            <div class="sig-pad-wrap" onclick="openSigModal('fp02_motorista', 'Assinatura — Motorista', true)">
+              <span class="sig-placeholder" id="ph-fp02_motorista">✍️ Tocar para assinar</span>
+              <img id="img-fp02_motorista" data-sig-img="sig_motorista" class="sig-preview-img" />
+            </div>
+            <div class="sig-line">Assinatura</div>
+          </div>
+          <div class="sig-box">
+            <div style="font-size:8.2pt; font-weight:700;">Responsável Técnica</div>
+            <div class="sig-pad-wrap" onclick="openSigModal('fp02_rt', 'Assinatura — RT Fernanda Ben', false)">
+              <span class="sig-placeholder" id="ph-fp02_rt">✍️ Tocar para assinar</span>
+              <img id="img-fp02_rt" data-sig-img="sig_rt" class="sig-preview-img" />
+            </div>
+            <div class="sig-line">CRF/RS 551258</div>
+          </div>
+        </div>
+        <div class="doc-footer"><span>Conforme RDC nº 430/2020</span><span><strong>FP 02 — Versão 01</strong></span></div>
+      </div>
+    </section>
+
+    <section id="tab-fp03" class="doc-tab hidden">
+      <div class="a4-sheet" id="sheet-fp03">
+        <table class="doc-header-table">
+          <tr class="doc-company-band"><td colspan="3"><div style="font-weight:800; font-size:10.5pt;">CPL SERVIÇOS DE TRANSPORTES E TRANSPORTE DE VALORES LTDA</div><div style="font-size:8.2pt; color:#CBD5E1;">CNPJ: 36.444.043/0001-03 | RT: Fernanda Ben — CRF/RS 551258</div></td></tr>
+          <tr class="doc-title-band"><td style="width:22%;"><strong>Código:</strong> FP 03<br><strong>Versão:</strong> 01</td><td style="text-align:center; font-weight:800;">CHECKLIST MENSAL DE INSPEÇÃO DO VEÍCULO</td><td style="width:24%;"><strong>RDC:</strong> 430/2020</td></tr>
+        </table>
+        <table class="reg-table">
+          <tr><td><strong>Mês/Ano:</strong> <input type="text" data-field="mes_ano" data-auto="monthyear" class="doc-input"></td><td><strong>Km:</strong> <input type="text" data-field="km" class="doc-input"></td></tr>
+          <tr><td><strong>Motorista:</strong> <input type="text" data-field="motorista" class="doc-input"></td><td><strong>Veículo:</strong> <input type="text" data-field="veiculo" class="doc-input"></td></tr>
+        </table>
+        <table class="reg-table">
+          <thead><tr><th>Item</th><th>Critério</th><th>OK</th><th>NÃO</th></tr></thead>
+          <tbody>
+            <tr><td>1. Compartimento</td><td>Limpo, seco, sem odores ou resíduos</td><td><input type="checkbox" data-field="i1_ok" checked></td><td><input type="checkbox" data-field="i1_nao"></td></tr>
+            <tr><td>2. Integridade</td><td>Sem frestas, furos ou danos</td><td><input type="checkbox" data-field="i2_ok" checked></td><td><input type="checkbox" data-field="i2_nao"></td></tr>
+            <tr><td>3. Documentação</td><td>Manual e POPs no veículo</td><td><input type="checkbox" data-field="i3_ok" checked></td><td><input type="checkbox" data-field="i3_nao"></td></tr>
+            <tr><td>4. Condições gerais</td><td>Limpo externamente, sem vazamentos</td><td><input type="checkbox" data-field="i4_ok" checked></td><td><input type="checkbox" data-field="i4_nao"></td></tr>
+          </tbody>
+        </table>
+        <div class="doc-sec-title">Assinaturas</div>
+        <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:12px;">
+          <div class="sig-box">
+            <div style="font-size:8.2pt; font-weight:700;">Motorista</div>
+            <div class="sig-pad-wrap" onclick="openSigModal('fp03_motorista', 'Assinatura — Motorista', true)">
+              <span class="sig-placeholder" id="ph-fp03_motorista">✍️ Tocar para assinar</span>
+              <img id="img-fp03_motorista" data-sig-img="sig_motorista" class="sig-preview-img" />
+            </div>
+            <div class="sig-line">Assinatura</div>
+          </div>
+          <div class="sig-box">
+            <div style="font-size:8.2pt; font-weight:700;">Responsável Técnica</div>
+            <div class="sig-pad-wrap" onclick="openSigModal('fp03_rt', 'Assinatura — RT Fernanda Ben', false)">
+              <span class="sig-placeholder" id="ph-fp03_rt">✍️ Tocar para assinar</span>
+              <img id="img-fp03_rt" data-sig-img="sig_rt" class="sig-preview-img" />
+            </div>
+            <div class="sig-line">CRF/RS 551258</div>
+          </div>
+        </div>
+        <div class="doc-footer"><span>Conforme RDC nº 430/2020</span><span><strong>FP 03 — Versão 01</strong></span></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         FP 04 - REGISTRO DE LIMPEZA E SANITIZAÇÃO DO VEÍCULO
+         (30 DIAS — SEM KLEBER E SEM TIPO DE LIMPEZA PREENCHIDO)
+    ========================================================= -->
+    <section id="tab-fp04" class="doc-tab hidden">
+      <div class="a4-sheet" id="sheet-fp04">
+        <table class="doc-header-table">
+          <tr class="doc-company-band"><td colspan="3"><div style="font-weight:800; font-size:10.5pt;">CPL SERVIÇOS DE TRANSPORTES E TRANSPORTE DE VALORES LTDA</div><div style="font-size:8.2pt; color:#CBD5E1;">CNPJ: 36.444.043/0001-03 | RT: Fernanda Ben — CRF/RS 551258</div></td></tr>
+          <tr class="doc-title-band"><td style="width:22%;"><strong>Código:</strong> FP 04<br><strong>Versão:</strong> 04</td><td style="text-align:center; font-weight:800;">REGISTRO DE LIMPEZA E SANITIZAÇÃO DO VEÍCULO</td><td style="width:24%;"><strong>RDC:</strong> 430/2020</td></tr>
+        </table>
+
+        <table class="reg-table">
+          <tr>
+            <td style="width:23%;"><strong>Mês/Ano:</strong> <input type="text" data-field="mes_ano" data-auto="monthyear" class="doc-input"></td>
+            <td style="width:25%;"><strong>Veículo:</strong> <input type="text" data-field="veiculo" class="doc-input"></td>
+            <td style="width:26%;"><strong>Motorista:</strong> <input type="text" data-field="motorista" class="doc-input"></td>
+            <td style="width:26%; background:#EFF6FF;"><strong>Total limpezas:</strong> <input type="text" id="fp04-total-limpezas" data-field="total_limpezas" class="doc-input" style="font-weight:800; text-align:center; background:#FFFFFF;" value=""></td>
+          </tr>
+        </table>
+
+        <table class="reg-table" style="font-size:8pt;">
+          <thead>
+            <tr>
+              <th style="width:5%; text-align:center;">Dia</th>
+              <th style="width:17%;">Data</th>
+              <th style="width:13%;">Local</th>
+              <th style="width:17%;">Produto</th>
+              <th style="width:14%;">Tipo (L/S/LS)</th>
+              <th style="width:19%;">Responsável</th>
+              <th style="width:15%; text-align:center;">Qtd. Limpezas</th>
+            </tr>
+          </thead>
+          <tbody id="fp04-rows"></tbody>
+        </table>
+        <div class="doc-footer"><span>L = Limpeza | S = Sanitização | LS = Completa</span><span><strong>FP 04 — Versão 04</strong></span></div>
+      </div>
+    </section>
+
+    <section id="tab-fp05" class="doc-tab hidden">
+      <div class="a4-sheet" id="sheet-fp05">
+        <table class="doc-header-table">
+          <tr class="doc-company-band"><td colspan="3"><div style="font-weight:800; font-size:10.5pt;">CPL SERVIÇOS DE TRANSPORTES E TRANSPORTE DE VALORES LTDA</div><div style="font-size:8.2pt; color:#CBD5E1;">CNPJ: 36.444.043/0001-03 | RT: Fernanda Ben — CRF/RS 551258</div></td></tr>
+          <tr class="doc-title-band"><td style="width:22%;"><strong>Código:</strong> FP 05<br><strong>Versão:</strong> 01</td><td style="text-align:center; font-weight:800;">REGISTRO DE TREINAMENTO</td><td style="width:24%;"><strong>RDC:</strong> 430/2020</td></tr>
+        </table>
+        <table class="reg-table">
+          <tr><td colspan="2"><strong>Título:</strong> <input type="text" data-field="titulo" class="doc-input" value="Boas Práticas de Transporte — POP 01"></td></tr>
+          <tr><td><strong>Data:</strong> <input type="text" data-field="data" data-auto="date" class="doc-input"></td><td><strong>Participante:</strong> <input type="text" data-field="p1_nome" class="doc-input"></td></tr>
+        </table>
+        <div class="doc-sec-title">Assinaturas</div>
+        <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:12px;">
+          <div class="sig-box">
+            <div style="font-size:8.2pt; font-weight:700;">Participante</div>
+            <div class="sig-pad-wrap" onclick="openSigModal('fp05_p1', 'Assinatura — Participante', true)">
+              <span class="sig-placeholder" id="ph-fp05_p1">✍️ Tocar para assinar</span>
+              <img id="img-fp05_p1" data-sig-img="sig_p1" class="sig-preview-img" />
+            </div>
+            <div class="sig-line">Assinatura</div>
+          </div>
+          <div class="sig-box">
+            <div style="font-size:8.2pt; font-weight:700;">Instrutora / RT</div>
+            <div class="sig-pad-wrap" onclick="openSigModal('fp05_rt', 'Assinatura — RT Fernanda Ben', false)">
+              <span class="sig-placeholder" id="ph-fp05_rt">✍️ Tocar para assinar</span>
+              <img id="img-fp05_rt" data-sig-img="sig_rt" class="sig-preview-img" />
+            </div>
+            <div class="sig-line">Fernanda Ben — CRF/RS 551258</div>
+          </div>
+        </div>
+        <div class="doc-footer"><span>Conforme RDC nº 430/2020</span><span><strong>FP 05 — Versão 01</strong></span></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ABA PENDENTES
+    ========================================================= -->
+    <section id="tab-pendentes" class="doc-tab hidden max-w-3xl mx-auto">
+      <div class="bg-[#0F172A] border border-slate-800 rounded-xl p-4 sm:p-6">
+        <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-800">
+          <div>
+            <h2 class="text-base font-bold text-white">Registros em Andamento (Pendentes)</h2>
+            <p class="text-xs text-slate-400">Toque em <strong>📷 Tirar Foto</strong> na corrida ou em <strong>Abrir / Continuar</strong> para atualizar.</p>
+          </div>
+          <button onclick="resetFormDefaults('fp01', true); selectTab('fp01');"
+                  class="px-3 py-2 rounded-lg bg-blue-600 text-white text-xs font-bold cursor-pointer">
+            + Nova Corrida
+          </button>
+        </div>
+        <div id="list-pendentes" class="mt-4 space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         ABA CONCLUÍDOS
+    ========================================================= -->
+    <section id="tab-concluidos" class="doc-tab hidden max-w-3xl mx-auto">
+      <div class="bg-[#0F172A] border border-slate-800 rounded-xl p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
+          <div>
+            <h2 class="text-base font-bold text-white">Registros Concluídos</h2>
+            <p class="text-xs text-slate-400">PDF gera <strong>apenas o documento + 1 folha A4 inteira para cada foto</strong>.</p>
+          </div>
+          <button onclick="downloadAllRidesPDF()" id="btn-dossie"
+                  class="px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold cursor-pointer">
+            Baixar Todos (PDF Compacto)
+          </button>
+        </div>
+        <div id="list-concluidos" class="mt-4 space-y-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BARRA INFERIOR FIXA DE AÇÕES RÁPIDAS -->
+  <footer id="bottom-action-bar" class="fixed bottom-0 left-0 right-0 z-30 bg-[#0D1322]/95 backdrop-blur border-t border-slate-800 px-2.5 py-2.5 no-print">
+    <div class="max-w-4xl mx-auto grid grid-cols-5 gap-1.5 sm:gap-2">
+      <button onclick="resetFormDefaults(currentTab, true)"
+              class="py-2.5 px-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] sm:text-xs font-bold border border-slate-700 cursor-pointer">
+        Limpar
+      </button>
+      <button onclick="triggerCameraForCurrent()"
+              class="py-2.5 px-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] sm:text-xs font-extrabold shadow-md shadow-indigo-600/20 cursor-pointer flex items-center justify-center gap-1">
+        <span>📷 Foto</span>
+        <span id="bottom-photo-count" class="hidden px-1.5 py-0.2 rounded-full bg-white/20 text-[10px]">0</span>
+      </button>
+      <button onclick="saveRecord('pendente')"
+              class="py-2.5 px-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-[11px] sm:text-xs font-bold border border-amber-500/40 cursor-pointer">
+        Salvar Coleta
+      </button>
+      <button onclick="saveRecord('concluido')"
+              class="py-2.5 px-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] sm:text-xs font-extrabold cursor-pointer">
+        Concluir ✓
+      </button>
+      <button onclick="downloadCurrentPDF()" id="btn-pdf"
+              class="py-2.5 px-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-[11px] sm:text-xs font-extrabold shadow-lg shadow-blue-600/25 cursor-pointer">
+        PDF Leve
+      </button>
+    </div>
+  </footer>
+
+  <script>
+    const DOC_META = {
+      fp01:       { code: 'FP 01',  title: 'Registro de Transporte', file: 'FP01_Transporte_CPL.pdf', isForm: true },
+      pop01:      { code: 'POP 01', title: 'POP 01 Transporte de Medicamentos', file: 'POP_01_CPL.pdf', isForm: false },
+      fp02:       { code: 'FP 02',  title: 'Registro de Ocorrência', file: 'FP_02_Ocorrencia_CPL.pdf', isForm: true },
+      fp03:       { code: 'FP 03',  title: 'Inspeção do Veículo', file: 'FP_03_Inspecao_CPL.pdf', isForm: true },
+      fp04:       { code: 'FP 04',  title: 'Limpeza e Sanitização', file: 'FP_04_Limpeza_CPL.pdf', isForm: true },
+      fp05:       { code: 'FP 05',  title: 'Registro de Treinamento', file: 'FP_05_Treinamento_CPL.pdf', isForm: true },
+      pendentes:  { code: 'PENDENTES', isList: true },
+      concluidos: { code: 'CONCLUÍDOS', isList: true }
+    };
+
+    const LEGACY_STORAGE_KEY = 'cpl_anvisa_registros_v1';
+    const DB_NAME = 'cpl_anvisa_db_v2';
+    const STORE_NAME = 'registros';
+    const DRIVER_SIG_KEY = 'cpl_driver_sig_preset_v1';
+    const LAST_VEHICLE_KEY = 'cpl_last_vehicle_v1';
+
+    let recordsCache = [];
+    let currentTab = 'fp01';
+    let editingRecordId = null;
+    let currentPhotos = [];
+    let targetRecordIdForCamera = null;
+    let dbInstance = null;
+
+    let activeSigTarget = null;
+    let activeSigIsDriver = false;
+    let modalDrawing = false;
+    let modalHasStroke = false;
+
+    // =========================================================
+    // BANCO DE DADOS COM FALLBACK INSTANTÂNEO (NUNCA TRAVA)
+    // =========================================================
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        if (dbInstance) {
+          resolve(dbInstance);
+          return;
+        }
+        if (!window.indexedDB) {
+          reject(new Error('IndexedDB indisponível'));
+          return;
+        }
+        try {
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = () => {
+            dbInstance = req.result;
+            resolve(dbInstance);
+          };
+          req.onerror = () => reject(req.error);
+          req.onblocked = () => reject(new Error('IndexedDB bloqueado'));
+        } catch (err) {
+          reject(err);
+        }
+      });
+    }
+
+    function syncToLocalStorageFallback() {
+      try {
+        localStorage.setItem(LEGACY_STORAGE_KEY, JSON.stringify(recordsCache));
+      } catch (e) {}
+    }
+
+    async function loadAllRecordsFromDB() {
+      try {
+        const db = await openDB();
+        const items = await new Promise((resolve, reject) => {
+          const tx = db.transaction(STORE_NAME, 'readonly');
+          const req = tx.objectStore(STORE_NAME).getAll();
+          req.onsuccess = () => resolve(req.result || []);
+          req.onerror = () => reject(req.error);
+        });
+        recordsCache = items;
+      } catch (e) {
+        recordsCache = [];
+      }
+
+      try {
+        const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (legacyRaw) {
+          const legacyArr = JSON.parse(legacyRaw);
+          if (Array.isArray(legacyArr)) {
+            for (const item of legacyArr) {
+              if (!recordsCache.some(x => x.id === item.id)) {
+                recordsCache.push(item);
+              }
+            }
+          }
+        }
+      } catch (e) {}
+
+      recordsCache.sort((a, b) => (b.sortOrder || 0) - (a.sortOrder || 0));
+      updateBadges();
+      return recordsCache;
+    }
+
+    async function upsertRecordInDB(recordObj) {
+      const idx = recordsCache.findIndex(r => r.id === recordObj.id);
+      if (idx >= 0) recordsCache[idx] = recordObj;
+      else recordsCache.unshift(recordObj);
+
+      recordsCache.sort((a, b) => (b.sortOrder || 0) - (a.sortOrder || 0));
+      updateBadges();
+      syncToLocalStorageFallback();
+
+      try {
+        const db = await openDB();
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).put(recordObj);
+      } catch (e) {}
+
+      return true;
+    }
+
+    async function removeRecordFromDB(recordId) {
+      recordsCache = recordsCache.filter(r => r.id !== recordId);
+      updateBadges();
+      syncToLocalStorageFallback();
+
+      try {
+        const db = await openDB();
+        const tx = db.transaction(STORE_NAME, 'readwrite');
+        tx.objectStore(STORE_NAME).delete(recordId);
+      } catch (e) {}
+    }
+
+    function getSavedRecords() {
+      return recordsCache;
+    }
+
+    function getTodayDate() {
+      const d = new Date();
+      return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+    }
+
+    function getCurrentMonthYear() {
+      const d = new Date();
+      return `${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+    }
+
+    function getCurrentTime() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function setNowTime(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.value = getCurrentTime();
+        showToast('Horário: ' + el.value);
+      }
+    }
+
+    function setQuickTemp(id, val) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.value = val;
+        showToast('Temperatura: ' + val);
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    // =========================================================
+    // CONSTRUÇÃO E SOMA AUTOMÁTICA DO FP 04 (30 DIAS — SEM KLEBER E SEM TIPO)
+    // =========================================================
+    (function buildFP04Rows() {
+      const tbody = document.getElementById('fp04-rows');
+      if (!tbody) return;
+      let html = '';
+      for (let i = 1; i <= 30; i++) {
+        html += `<tr>
+          <td style="text-align:center; padding:1px; font-weight:700;">${i}</td>
+          <td style="padding:1px;"><input type="text" data-field="r${i}_data" data-fp04-date="${i}" class="doc-input" style="font-size:7.8pt; padding:1.5px 4px;"></td>
+          <td style="padding:1px;"><input type="text" data-field="r${i}_local" class="doc-input" style="font-size:7.8pt; padding:1.5px 4px;" value="Baú"></td>
+          <td style="padding:1px;"><input type="text" data-field="r${i}_prod" class="doc-input" style="font-size:7.8pt; padding:1.5px 4px;" value="Multibac"></td>
+          <td style="padding:1px;"><input type="text" data-field="r${i}_tipo" class="doc-input" style="font-size:7.8pt; padding:1.5px 4px;"></td>
+          <td style="padding:1px;"><input type="text" data-field="r${i}_resp" class="doc-input" style="font-size:7.8pt; padding:1.5px 4px;"></td>
+          <td style="padding:1px;"><input type="text" inputmode="numeric" data-field="r${i}_qtd" data-fp04-qtd="${i}" oninput="updateFP04CleanTotal()" class="doc-input" style="font-size:7.8pt; padding:1.5px 4px; text-align:center; font-weight:700;"></td>
+        </tr>`;
+      }
+      tbody.innerHTML = html;
+    })();
+
+    function updateFP04CleanTotal() {
+      const sheet = document.getElementById('sheet-fp04');
+      if (!sheet) return;
+      let total = 0;
+      let hasAnyValue = false;
+      sheet.querySelectorAll('[data-fp04-qtd]').forEach(el => {
+        const raw = (el.value || '').replace(/\D/g, '');
+        if (raw !== '') {
+          hasAnyValue = true;
+          const num = parseInt(raw, 10);
+          if (!isNaN(num) && num > 0) {
+            total += num;
+          }
+        }
+      });
+      const totalInput = document.getElementById('fp04-total-limpezas');
+      if (totalInput) {
+        totalInput.value = hasAnyValue ? `${total} ${total === 1 ? 'vez' : 'vezes'}` : '';
+      }
+    }
+
+    function applyAutoDefaults(scope = document) {
+      const today = getTodayDate();
+      const monthYear = getCurrentMonthYear();
+      const now = getCurrentTime();
+
+      scope.querySelectorAll('[data-auto="date"]').forEach(el => { if (!el.value) el.value = today; });
+      scope.querySelectorAll('[data-auto="monthyear"]').forEach(el => { if (!el.value) el.value = monthYear; });
+      scope.querySelectorAll('[data-auto="time"]').forEach(el => { if (!el.value) el.value = now; });
+
+      const savedVehicle = localStorage.getItem(LAST_VEHICLE_KEY);
+      const vehInput = scope.querySelector('[data-field="veiculo"]');
+      if (vehInput && !vehInput.value && savedVehicle) {
+        vehInput.value = savedVehicle;
+      }
+
+      const fp04Scope = scope.id === 'sheet-fp04' ? scope : scope.querySelector('#sheet-fp04');
+      if (fp04Scope) {
+        fp04Scope.querySelectorAll('[data-fp04-date]').forEach(el => {
+          if (!el.value) {
+            const day = String(el.dataset.fp04Date).padStart(2, '0');
+            el.value = `${day}/${monthYear}`;
+          }
+        });
+        updateFP04CleanTotal();
+      }
+
+      const regInput = scope.querySelector('#sheet-fp01 [data-field="num_registro"]');
+      if (regInput && !regInput.value) {
+        const count = getSavedRecords().filter(r => r.formId === 'fp01').length + 1;
+        const year = new Date().getFullYear();
+        regInput.value = `${String(count).padStart(3, '0')}/${year}`;
+      }
+
+      const driverPreset = localStorage.getItem(DRIVER_SIG_KEY);
+      if (driverPreset) {
+        scope.querySelectorAll('[data-sig-img="sig_motorista"]').forEach(img => {
+          if (!img.src || img.style.display === 'none') {
+            applySignatureImageToSlot(img.id.replace('img-', ''), driverPreset);
+          }
+        });
+      }
+    }
+
+    // =========================================================
+    // SISTEMA DE CÂMERA E FOTOS (CADA FOTO = 1 FOLHA A4 INTEIRA NO PDF)
+    // =========================================================
+    function triggerCameraForCurrent() {
+      targetRecordIdForCamera = null;
+      const input = document.getElementById('camera-input');
+      input.value = '';
+      input.click();
+    }
+
+    function triggerGalleryForCurrent() {
+      targetRecordIdForCamera = null;
+      const input = document.getElementById('gallery-input');
+      input.value = '';
+      input.click();
+    }
+
+    function triggerCameraForSavedRecord(recordId) {
+      targetRecordIdForCamera = recordId;
+      const input = document.getElementById('camera-input');
+      input.value = '';
+      input.click();
+    }
+
+    function compressCapturedPhoto(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 1550;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+            canvas.width = 0;
+            canvas.height = 0;
+            resolve({ dataUrl, width: w, height: h, addedAt: getCurrentTime() });
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handleCameraFiles(inputEl) {
+      const files = Array.from(inputEl.files || []);
+      if (!files.length) return;
+
+      showToast(`Processando ${files.length} foto(s)...`);
+
+      const compressedList = [];
+      for (const file of files) {
+        try {
+          const photoObj = await compressCapturedPhoto(file);
+          compressedList.push(photoObj);
+        } catch (e) {}
+      }
+
+      if (!compressedList.length) return;
+
+      if (targetRecordIdForCamera) {
+        const rec = getSavedRecords().find(r => r.id === targetRecordIdForCamera);
+        if (rec) {
+          if (!rec.data) rec.data = { fields: {}, checks: {}, signatures: {}, photos: [] };
+          if (!Array.isArray(rec.data.photos)) rec.data.photos = [];
+          rec.data.photos.push(...compressedList);
+          rec.updatedAt = `${getTodayDate()} ${getCurrentTime()}`;
+          await upsertRecordInDB(rec);
+          renderLists();
+          showToast(`${compressedList.length} foto(s) adicionada(s) à corrida!`);
+        }
+        targetRecordIdForCamera = null;
+        return;
+      }
+
+      if (currentTab !== 'fp01') {
+        selectTab('fp01', true);
+      }
+
+      currentPhotos.push(...compressedList);
+      renderCurrentPhotos();
+
+      if (editingRecordId) {
+        const rec = getSavedRecords().find(r => r.id === editingRecordId);
+        if (rec) {
+          rec.data = captureFormData('fp01');
+          rec.updatedAt = `${getTodayDate()} ${getCurrentTime()}`;
+          await upsertRecordInDB(rec);
+        }
+      }
+
+      showToast(`${compressedList.length} foto(s) anexada(s)! Total: ${currentPhotos.length}`);
+    }
+
+    async function removePhotoAt(index) {
+      currentPhotos.splice(index, 1);
+      renderCurrentPhotos();
+      if (editingRecordId) {
+        const rec = getSavedRecords().find(r => r.id === editingRecordId);
+        if (rec) {
+          rec.data = captureFormData('fp01');
+          await upsertRecordInDB(rec);
+        }
+      }
+      showToast('Foto removida.');
+    }
+
+    function renderCurrentPhotos() {
+      const badge = document.getElementById('photo-count-badge');
+      const bottomBadge = document.getElementById('bottom-photo-count');
+      const grid = document.getElementById('photos-grid-fp01');
+
+      const count = currentPhotos.length;
+      if (badge) badge.textContent = `${count} ${count === 1 ? 'foto' : 'fotos'}`;
+      if (bottomBadge) {
+        bottomBadge.textContent = count;
+        if (count > 0) bottomBadge.classList.remove('hidden');
+        else bottomBadge.classList.add('hidden');
+      }
+
+      if (!grid) return;
+
+      if (count === 0) {
+        grid.innerHTML = `
+          <div onclick="triggerCameraForCurrent()"
+               class="col-span-full border-2 border-dashed border-slate-700 hover:border-blue-500 rounded-xl p-6 text-center cursor-pointer transition">
+            <div class="text-2xl mb-1">📷</div>
+            <div class="text-xs font-bold text-slate-200">Toque aqui ou no botão "📷 Foto" para fotografar os medicamentos e folhas</div>
+            <div class="text-[11px] text-slate-400 mt-1">Cada foto será incluída como 1 página A4 inteira no PDF</div>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = currentPhotos.map((p, idx) => `
+        <div class="relative bg-slate-950 border border-slate-700 rounded-xl overflow-hidden group">
+          <img src="${p.dataUrl}" alt="Foto ${idx + 1}" class="w-full h-36 object-cover block" />
+          <div class="px-2.5 py-1.5 bg-slate-900 flex items-center justify-between">
+            <span class="text-[11px] font-bold text-slate-200">Folha ${idx + 2} • Foto ${idx + 1}</span>
+            <button type="button" onclick="removePhotoAt(${idx})"
+                    class="text-[11px] font-bold text-red-400 hover:text-red-300 px-1.5 py-0.5 rounded bg-red-950/50 cursor-pointer">
+              Remover
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function scrollToPhotos() {
+      if (currentTab !== 'fp01') selectTab('fp01', true);
+      const sec = document.getElementById('photos-section-fp01');
+      if (sec) sec.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // =========================================================
+    // ASSINATURA EM TELA CHEIA COMPACTADA
+    // =========================================================
+    const modalCanvas = document.getElementById('modal-sig-canvas');
+    const modalCtx = modalCanvas.getContext('2d');
+
+    function initModalCanvas() {
+      const rect = modalCanvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      modalCanvas.width = rect.width * dpr;
+      modalCanvas.height = rect.height * dpr;
+      modalCtx.scale(dpr, dpr);
+      modalCtx.strokeStyle = '#000000';
+      modalCtx.lineWidth = 3.4;
+      modalCtx.lineCap = 'round';
+      modalCtx.lineJoin = 'round';
+    }
+
+    modalCanvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      modalCanvas.setPointerCapture(e.pointerId);
+      modalDrawing = true;
+      const rect = modalCanvas.getBoundingClientRect();
+      modalCtx.beginPath();
+      modalCtx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+    });
+
+    modalCanvas.addEventListener('pointermove', (e) => {
+      if (!modalDrawing) return;
+      e.preventDefault();
+      const rect = modalCanvas.getBoundingClientRect();
+      modalCtx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+      modalCtx.stroke();
+      modalHasStroke = true;
+    });
+
+    const stopModalDraw = () => {
+      if (!modalDrawing) return;
+      modalDrawing = false;
+      modalCtx.closePath();
+    };
+    modalCanvas.addEventListener('pointerup', stopModalDraw);
+    modalCanvas.addEventListener('pointercancel', stopModalDraw);
+
+    function openSigModal(slotKey, title, isDriver = false) {
+      activeSigTarget = slotKey;
+      activeSigIsDriver = isDriver;
+      modalHasStroke = false;
+
+      document.getElementById('sig-modal-title').textContent = title;
+      const presetsBox = document.getElementById('driver-sig-presets');
+      if (isDriver) presetsBox.classList.remove('hidden');
+      else presetsBox.classList.add('hidden');
+
+      document.getElementById('sig-modal').classList.remove('hidden');
+      setTimeout(() => {
+        initModalCanvas();
+        clearModalCanvas();
+      }, 20);
+    }
+
+    function closeSigModal() {
+      document.getElementById('sig-modal').classList.add('hidden');
+      activeSigTarget = null;
+    }
+
+    function clearModalCanvas() {
+      modalCtx.save();
+      modalCtx.setTransform(1, 0, 0, 1, 0, 0);
+      modalCtx.clearRect(0, 0, modalCanvas.width, modalCanvas.height);
+      modalCtx.restore();
+      modalHasStroke = false;
+    }
+
+    function getCompressedModalSignature() {
+      const targetW = 220;
+      const targetH = 76;
+      const tmp = document.createElement('canvas');
+      tmp.width = targetW;
+      tmp.height = targetH;
+      const tctx = tmp.getContext('2d');
+      tctx.fillStyle = '#FFFFFF';
+      tctx.fillRect(0, 0, targetW, targetH);
+      tctx.drawImage(modalCanvas, 0, 0, targetW, targetH);
+
+      const imgData = tctx.getImageData(0, 0, targetW, targetH);
+      const d = imgData.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const lum = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+        const bw = lum < 215 ? 0 : 255;
+        d[i] = d[i + 1] = d[i + 2] = bw;
+      }
+      tctx.putImageData(imgData, 0, 0);
+
+      const data = tmp.toDataURL('image/jpeg', 0.65);
+      tmp.width = 0;
+      tmp.height = 0;
+      return data;
+    }
+
+    function applySignatureImageToSlot(slotKey, dataUrl) {
+      const img = document.getElementById('img-' + slotKey);
+      const ph = document.getElementById('ph-' + slotKey);
+      if (!img) return;
+      if (dataUrl) {
+        img.src = dataUrl;
+        img.style.display = 'block';
+        if (ph) ph.style.display = 'none';
+      } else {
+        img.removeAttribute('src');
+        img.style.display = 'none';
+        if (ph) ph.style.display = 'block';
+      }
+    }
+
+    function confirmModalSignature() {
+      if (!activeSigTarget) return;
+      if (!modalHasStroke) {
+        applySignatureImageToSlot(activeSigTarget, null);
+        closeSigModal();
+        return;
+      }
+      const dataUrl = getCompressedModalSignature();
+      applySignatureImageToSlot(activeSigTarget, dataUrl);
+      if (activeSigIsDriver && !localStorage.getItem(DRIVER_SIG_KEY)) {
+        try { localStorage.setItem(DRIVER_SIG_KEY, dataUrl); } catch (e) {}
+      }
+      closeSigModal();
+      showToast('Assinatura aplicada!');
+    }
+
+    function saveDriverSignaturePreset() {
+      if (!modalHasStroke) {
+        showToast('Desenhe sua assinatura primeiro.');
+        return;
+      }
+      const dataUrl = getCompressedModalSignature();
+      try { localStorage.setItem(DRIVER_SIG_KEY, dataUrl); } catch (e) {}
+      applySignatureImageToSlot(activeSigTarget, dataUrl);
+      closeSigModal();
+      showToast('Assinatura salva como padrão!');
+    }
+
+    function loadSavedDriverSignature() {
+      const preset = localStorage.getItem(DRIVER_SIG_KEY);
+      if (!preset) {
+        showToast('Nenhuma assinatura padrão salva ainda.');
+        return;
+      }
+      applySignatureImageToSlot(activeSigTarget, preset);
+      closeSigModal();
+      showToast('Assinatura padrão aplicada!');
+    }
+
+    // =========================================================
+    // NAVEGAÇÃO E SALVAMENTO
+    // =========================================================
+    function selectTab(tabId, keepEditing = false) {
+      currentTab = tabId;
+      if (!keepEditing) editingRecordId = null;
+
+      document.querySelectorAll('.doc-tab').forEach(el => el.classList.add('hidden'));
+      const activeSection = document.getElementById('tab-' + tabId);
+      if (activeSection) activeSection.classList.remove('hidden');
+
+      ['fp01', 'pendentes', 'concluidos'].forEach(id => {
+        const btn = document.getElementById('nav-' + id);
+        if (!btn) return;
+        if (id === tabId) {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 text-white transition cursor-pointer flex items-center gap-1.5';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 transition cursor-pointer flex items-center gap-1.5';
+        }
+      });
+
+      const meta = DOC_META[tabId] || {};
+      const bottomBar = document.getElementById('bottom-action-bar');
+      if (meta.isList) {
+        bottomBar.classList.add('hidden');
+        renderLists();
+      } else {
+        bottomBar.classList.remove('hidden');
+        if (meta.isForm) applyAutoDefaults(activeSection);
+        if (tabId === 'fp01') renderCurrentPhotos();
+        if (tabId === 'fp04') updateFP04CleanTotal();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetFormDefaults(tabId, notify = false) {
+      const sheet = document.getElementById('sheet-' + tabId);
+      if (!sheet) return;
+      editingRecordId = null;
+
+      sheet.querySelectorAll('input[type="text"], textarea').forEach(el => el.value = '');
+      sheet.querySelectorAll('input[type="checkbox"]').forEach(el => el.checked = false);
+      sheet.querySelectorAll('[data-sig-img]').forEach(img => {
+        applySignatureImageToSlot(img.id.replace('img-', ''), null);
+      });
+
+      if (tabId === 'fp01') {
+        const noDev = sheet.querySelector('[data-field="desvio_amb_nao"]');
+        if (noDev) noDev.checked = true;
+        currentPhotos = [];
+        renderCurrentPhotos();
+      }
+
+      if (tabId === 'fp04') {
+        for (let i = 1; i <= 30; i++) {
+          const l = sheet.querySelector(`[data-field="r${i}_local"]`);
+          const p = sheet.querySelector(`[data-field="r${i}_prod"]`);
+          if (l) l.value = 'Baú';
+          if (p) p.value = 'Multibac';
+        }
+        updateFP04CleanTotal();
+      }
+
+      applyAutoDefaults(sheet);
+      if (notify) showToast('Pronto para novo registro!');
+    }
+
+    function updateBadges() {
+      const records = getSavedRecords();
+      document.getElementById('badge-pendentes').textContent = records.filter(r => r.status === 'pendente').length;
+      document.getElementById('badge-concluidos').textContent = records.filter(r => r.status === 'concluido').length;
+    }
+
+    function captureFormData(tabId) {
+      const sheet = document.getElementById('sheet-' + tabId);
+      const fields = {};
+      const checks = {};
+      const signatures = {};
+
+      sheet.querySelectorAll('[data-field]').forEach(el => {
+        const key = el.dataset.field;
+        if (el.type === 'checkbox') {
+          if (el.checked) checks[key] = true;
+        } else if (el.value && el.value.trim() !== '') {
+          fields[key] = el.value;
+        }
+      });
+
+      if (fields.veiculo) {
+        try { localStorage.setItem(LAST_VEHICLE_KEY, fields.veiculo); } catch (e) {}
+      }
+
+      sheet.querySelectorAll('[data-sig-img]').forEach(img => {
+        if (img.style.display !== 'none' && img.src && img.src.startsWith('data:image')) {
+          signatures[img.dataset.sigImg] = img.src;
+        }
+      });
+
+      return {
+        fields,
+        checks,
+        signatures,
+        photos: tabId === 'fp01' ? [...currentPhotos] : []
+      };
+    }
+
+    function applyFormDataToSheet(tabId, data) {
+      const sheet = document.getElementById('sheet-' + tabId);
+      sheet.querySelectorAll('[data-field]').forEach(el => {
+        const key = el.dataset.field;
+        if (el.type === 'checkbox') el.checked = Boolean(data.checks && data.checks[key]);
+        else el.value = (data.fields && data.fields[key] !== undefined) ? data.fields[key] : '';
+      });
+
+      sheet.querySelectorAll('[data-sig-img]').forEach(img => {
+        const slotKey = img.id.replace('img-', '');
+        const sigUrl = data.signatures && data.signatures[img.dataset.sigImg];
+        applySignatureImageToSlot(slotKey, sigUrl || null);
+      });
+
+      if (tabId === 'fp01') {
+        currentPhotos = Array.isArray(data.photos) ? [...data.photos] : [];
+        renderCurrentPhotos();
+      }
+
+      if (tabId === 'fp04') {
+        updateFP04CleanTotal();
+      }
+    }
+
+    async function saveRecord(status) {
+      if (!DOC_META[currentTab] || !DOC_META[currentTab].isForm) return;
+      const captured = captureFormData(currentTab);
+
+      let summary = '';
+      if (currentTab === 'fp01') {
+        summary = `${captured.fields.num_registro ? 'Reg. ' + captured.fields.num_registro : 'Corrida'} • ${captured.fields.remetente || 'Coleta'} → ${captured.fields.destinatario || 'Entrega'}`;
+      } else if (currentTab === 'fp04') {
+        summary = `FP 04 Limpeza (${captured.fields.mes_ano || getCurrentMonthYear()})${captured.fields.total_limpezas ? ' • Total: ' + captured.fields.total_limpezas : ''}`;
+      } else {
+        summary = `${DOC_META[currentTab].code} • ${captured.fields.data || getTodayDate()}`;
+      }
+
+      const existing = getSavedRecords().find(r => r.id === editingRecordId);
+      const recordObj = {
+        id: editingRecordId || ('rec_' + Date.now()),
+        sortOrder: existing ? existing.sortOrder : Date.now(),
+        formId: currentTab,
+        formCode: DOC_META[currentTab].code,
+        status: status,
+        summary: summary,
+        driver: captured.fields.motorista || '',
+        date: captured.fields.data || captured.fields.mes_ano || getTodayDate(),
+        updatedAt: `${getTodayDate()} ${getCurrentTime()}`,
+        data: captured
+      };
+
+      const saved = await upsertRecordInDB(recordObj);
+      if (!saved) return;
+      resetFormDefaults(currentTab, false);
+
+      if (status === 'pendente') {
+        showToast('Salvo nos Pendentes!');
+        selectTab('pendentes');
+      } else {
+        showToast('Registro concluído!');
+        selectTab('concluidos');
+      }
+    }
+
+    function openSavedRecord(recordId, jumpToPhotos = false) {
+      const rec = getSavedRecords().find(r => r.id === recordId);
+      if (!rec) return;
+      editingRecordId = rec.id;
+      selectTab(rec.formId, true);
+      applyFormDataToSheet(rec.formId, rec.data);
+      if (jumpToPhotos && rec.formId === 'fp01') {
+        setTimeout(scrollToPhotos, 80);
+      } else {
+        showToast('Registro aberto.');
+      }
+    }
+
+    async function deleteSavedRecord(recordId) {
+      await removeRecordFromDB(recordId);
+      renderLists();
+      showToast('Excluído.');
+    }
+
+    // =========================================================
+    // GERAÇÃO DE PDF (APENAS O DOCUMENTO + 1 FOLHA A4 INTEIRA POR FOTO)
+    // =========================================================
+    function buildCleanSheetElement(sheetElement, dataOverride = null) {
+      const clone = sheetElement.cloneNode(true);
+      clone.classList.add('pdf-render-mode');
+      clone.querySelectorAll('.quick-chip').forEach(btn => btn.remove());
+
+      const origInputs = sheetElement.querySelectorAll('input[type="text"], textarea');
+      const cloneInputs = clone.querySelectorAll('input[type="text"], textarea');
+      origInputs.forEach((orig, idx) => {
+        const key = orig.dataset.field;
+        const val = dataOverride && dataOverride.fields && dataOverride.fields[key] !== undefined
+          ? dataOverride.fields[key]
+          : orig.value;
+
+        const span = document.createElement('span');
+        span.textContent = (val || '').trim();
+        span.style.display = orig.tagName === 'TEXTAREA' ? 'block' : 'inline';
+        span.style.fontWeight = (val || '').trim() ? '700' : '400';
+        span.style.color = '#000000';
+        span.style.marginLeft = '2px';
+        cloneInputs[idx].replaceWith(span);
+      });
+
+      const origChecks = sheetElement.querySelectorAll('input[type="checkbox"]');
+      const cloneChecks = clone.querySelectorAll('input[type="checkbox"]');
+      origChecks.forEach((orig, idx) => {
+        const key = orig.dataset.field;
+        const checked = dataOverride && dataOverride.checks && dataOverride.checks[key] !== undefined
+          ? Boolean(dataOverride.checks[key])
+          : orig.checked;
+
+        const box = document.createElement('span');
+        box.textContent = checked ? '☑' : '☐';
+        box.style.fontSize = '10pt';
+        box.style.marginRight = '4px';
+        box.style.color = checked ? '#1D4ED8' : '#000000';
+        cloneChecks[idx].replaceWith(box);
+      });
+
+      const origImgs = sheetElement.querySelectorAll('[data-sig-img]');
+      const cloneImgs = clone.querySelectorAll('[data-sig-img]');
+      origImgs.forEach((origImg, idx) => {
+        const sigKey = origImg.dataset.sigImg;
+        const wrap = cloneImgs[idx].parentElement;
+        wrap.style.background = 'transparent';
+        wrap.style.border = 'none';
+        const ph = wrap.querySelector('.sig-placeholder');
+        if (ph) ph.remove();
+
+        let dataUrl = null;
+        if (dataOverride && dataOverride.signatures && dataOverride.signatures[sigKey]) {
+          dataUrl = dataOverride.signatures[sigKey];
+        } else if (!dataOverride && origImg.style.display !== 'none' && origImg.src) {
+          dataUrl = origImg.src;
+        }
+
+        if (dataUrl) {
+          cloneImgs[idx].src = dataUrl;
+          cloneImgs[idx].style.display = 'block';
+        } else {
+          cloneImgs[idx].remove();
+        }
+      });
+
+      return clone;
+    }
+
+    async function renderSheetToCompressedImage(sheetElement, dataOverride = null) {
+      const host = document.createElement('div');
+      host.style.position = 'fixed';
+      host.style.left = '0';
+      host.style.top = '0';
+      host.style.width = '794px';
+      host.style.margin = '0';
+      host.style.padding = '0';
+      host.style.background = '#FFFFFF';
+      host.style.zIndex = '999999';
+      host.style.overflow = 'visible';
+
+      const clone = buildCleanSheetElement(sheetElement, dataOverride);
+      host.appendChild(clone);
+      document.body.appendChild(host);
+
+      await new Promise(r => setTimeout(r, 80));
+
+      const exactHeight = Math.max(clone.scrollHeight, clone.offsetHeight);
+
+      const canvas = await html2canvas(clone, {
+        scale: 2,
+        useCORS: true,
+        logging: false,
+        backgroundColor: '#FFFFFF',
+        x: 0,
+        y: 0,
+        scrollX: 0,
+        scrollY: 0,
+        width: 794,
+        height: exactHeight,
+        windowWidth: 794,
+        windowHeight: exactHeight
+      });
+
+      const imgData = canvas.toDataURL('image/jpeg', 0.72);
+      const width = canvas.width;
+      const height = canvas.height;
+
+      canvas.width = 0;
+      canvas.height = 0;
+      document.body.removeChild(host);
+
+      return { imgData, width, height };
+    }
+
+    function appendCompressedPageToPDF(pdf, pageAsset, isFirstPage = false) {
+      if (!isFirstPage) pdf.addPage();
+      const pageW = 210;
+      const pageH = 297;
+      const marginX = 4;
+      const marginTop = 4;
+      const marginBottom = 4;
+      const maxW = pageW - marginX * 2;
+      const maxH = pageH - marginTop - marginBottom;
+
+      const ratio = Math.min(maxW / pageAsset.width, maxH / pageAsset.height);
+      const finalW = pageAsset.width * ratio;
+      const finalH = pageAsset.height * ratio;
+      const offsetX = (pageW - finalW) / 2;
+      const offsetY = marginTop;
+
+      pdf.addImage(pageAsset.imgData, 'JPEG', offsetX, offsetY, finalW, finalH, undefined, 'FAST');
+    }
+
+    function appendFullPagePhotoToPDF(pdf, photoObj) {
+      pdf.addPage();
+      const pageW = 210;
+      const pageH = 297;
+      const margin = 3;
+      const maxW = pageW - margin * 2;
+      const maxH = pageH - margin * 2;
+
+      const imgW = photoObj.width || 1200;
+      const imgH = photoObj.height || 1600;
+      const ratio = Math.min(maxW / imgW, maxH / imgH);
+      const finalW = imgW * ratio;
+      const finalH = imgH * ratio;
+      const offsetX = (pageW - finalW) / 2;
+      const offsetY = (pageH - finalH) / 2;
+
+      pdf.addImage(photoObj.dataUrl, 'JPEG', offsetX, offsetY, finalW, finalH, undefined, 'FAST');
+    }
+
+    async function exportSheetToPDF(sheetElement, filename, dataOverride = null) {
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+
+      const asset = await renderSheetToCompressedImage(sheetElement, dataOverride);
+      appendCompressedPageToPDF(pdf, asset, true);
+
+      if (sheetElement && sheetElement.id === 'sheet-fp01') {
+        const photosList = dataOverride && Array.isArray(dataOverride.photos)
+          ? dataOverride.photos
+          : currentPhotos;
+
+        for (const photoObj of photosList) {
+          appendFullPagePhotoToPDF(pdf, photoObj);
+        }
+      }
+
+      pdf.save(filename);
+    }
+
+    async function downloadCurrentPDF() {
+      const meta = DOC_META[currentTab];
+      if (!meta || !meta.file) return;
+      const btn = document.getElementById('btn-pdf');
+      btn.textContent = 'Gerando...';
+      btn.disabled = true;
+      try {
+        await exportSheetToPDF(document.getElementById('sheet-' + currentTab), meta.file, null);
+      } finally {
+        btn.textContent = 'PDF Leve';
+        btn.disabled = false;
+      }
+    }
+
+    async function downloadSavedRecordPDF(recordId) {
+      const rec = getSavedRecords().find(r => r.id === recordId);
+      if (!rec) return;
+      const photoCount = (rec.data && Array.isArray(rec.data.photos)) ? rec.data.photos.length : 0;
+      showToast(`Gerando PDF${photoCount ? ` + ${photoCount} foto(s)` : ''}...`);
+      const safe = rec.summary.replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 30);
+      await exportSheetToPDF(document.getElementById('sheet-' + rec.formId), `${safe}.pdf`, rec.data);
+    }
+
+    async function downloadAllRidesPDF() {
+      const records = getSavedRecords();
+      if (!records.length) { showToast('Nenhum registro salvo.'); return; }
+      const btn = document.getElementById('btn-dossie');
+      btn.disabled = true;
+      try {
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+        let isFirst = true;
+
+        for (let i = 0; i < records.length; i++) {
+          btn.textContent = `Gerando ${i + 1}/${records.length}...`;
+          const rec = records[i];
+          const asset = await renderSheetToCompressedImage(document.getElementById('sheet-' + rec.formId), rec.data);
+          appendCompressedPageToPDF(pdf, asset, isFirst);
+          isFirst = false;
+
+          if (rec.formId === 'fp01' && rec.data && Array.isArray(rec.data.photos)) {
+            for (const photoObj of rec.data.photos) {
+              appendFullPagePhotoToPDF(pdf, photoObj);
+            }
+          }
+        }
+        pdf.save(`Registros_CPL_${getTodayDate().replace(/\//g, '-')}.pdf`);
+        showToast('PDF completo baixado!');
+      } finally {
+        btn.textContent = 'Baixar Todos (PDF Compacto)';
+        btn.disabled = false;
+      }
+    }
+
+    function renderLists() {
+      const records = getSavedRecords();
+      const pendentes = records.filter(r => r.status === 'pendente');
+      const concluidos = records.filter(r => r.status === 'concluido');
+
+      document.getElementById('list-pendentes').innerHTML = pendentes.length === 0
+        ? '<div class="text-center py-8 text-slate-400 text-xs">Nenhum registro pendente.</div>'
+        : pendentes.map(rec => {
+          const isFP01 = rec.formId === 'fp01';
+          const countFotos = (rec.data && Array.isArray(rec.data.photos)) ? rec.data.photos.length : 0;
+          return `
+          <div class="bg-[#0B1120] border border-amber-500/30 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <div class="text-sm font-bold text-white">${rec.summary}</div>
+                ${isFP01 ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-600/25 text-indigo-300 border border-indigo-500/30">📷 ${countFotos} ${countFotos === 1 ? 'foto' : 'fotos'}</span>` : ''}
+              </div>
+              <div class="text-xs text-slate-400 mt-0.5">${rec.updatedAt}${rec.driver ? ' • ' + rec.driver : ''}</div>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              ${isFP01 ? `<button onclick="triggerCameraForSavedRecord('${rec.id}')" class="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold cursor-pointer">📷 Tirar Foto</button>` : ''}
+              ${isFP01 ? `<button onclick="openSavedRecord('${rec.id}', true)" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold cursor-pointer">Ver Fotos</button>` : ''}
+              <button onclick="openSavedRecord('${rec.id}', false)" class="px-3.5 py-2 rounded-lg bg-amber-500 text-slate-950 text-xs font-extrabold cursor-pointer">${isFP01 ? 'Finalizar Entrega' : 'Abrir / Continuar'}</button>
+              <button onclick="deleteSavedRecord('${rec.id}')" class="px-2.5 py-2 rounded-lg bg-slate-800 text-slate-400 text-xs cursor-pointer">Excluir</button>
+            </div>
+          </div>`;
+        }).join('');
+
+      document.getElementById('list-concluidos').innerHTML = concluidos.length === 0
+        ? '<div class="text-center py-8 text-slate-400 text-xs">Nenhum registro concluído ainda.</div>'
+        : concluidos.map(rec => {
+          const isFP01 = rec.formId === 'fp01';
+          const countFotos = (rec.data && Array.isArray(rec.data.photos)) ? rec.data.photos.length : 0;
+          return `
+          <div class="bg-[#0B1120] border border-emerald-500/30 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <div class="text-sm font-bold text-white">${rec.summary}</div>
+                ${isFP01 ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-600/25 text-indigo-300 border border-indigo-500/30">📷 ${countFotos} ${countFotos === 1 ? 'foto' : 'fotos'}</span>` : ''}
+              </div>
+              <div class="text-xs text-slate-400 mt-0.5">${rec.updatedAt}${rec.driver ? ' • ' + rec.driver : ''}</div>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button onclick="openSavedRecord('${rec.id}', false)" class="px-3 py-2 rounded-lg bg-slate-800 text-slate-200 text-xs font-semibold cursor-pointer">Editar</button>
+              <button onclick="downloadSavedRecordPDF('${rec.id}')" class="px-3.5 py-2 rounded-lg bg-blue-600 text-white text-xs font-bold cursor-pointer">PDF Leve (${1 + (isFP01 ? countFotos : 0)} pág.)</button>
+              <button onclick="deleteSavedRecord('${rec.id}')" class="px-2.5 py-2 rounded-lg bg-slate-800 text-slate-400 text-xs cursor-pointer">Excluir</button>
+            </div>
+          </div>`;
+        }).join('');
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadAllRecordsFromDB();
+      selectTab('fp01');
+    });
+  </script>
+</body>
+</html>
